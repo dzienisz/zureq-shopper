@@ -310,6 +310,52 @@ export async function addSearchHistory(query) {
   return history;
 }
 
+export function imageCandidates(item) {
+  return [
+    item?.imageUrl, item?.image_url, item?.image, item?.thumbnailUrl,
+    item?.thumbnail_url, item?.thumbnail, Array.isArray(item?.images) ? item.images[0] : null
+  ];
+}
+
+export function imageUrl(item) {
+  for (const candidate of imageCandidates(item)) {
+    if (typeof candidate !== 'string' || !candidate.trim()) continue;
+    try {
+      const url = new URL(candidate.trim());
+      if (url.protocol === 'http:' || url.protocol === 'https:') return url.href;
+    } catch {}
+  }
+  return '';
+}
+
+const MISSING_PRODUCTS_LIMIT = 500;
+const missingKey = (product) => `${product.shopId}::${product.sku}`;
+
+// get_product answers "<shop> has no product with sku <sku>" for search rows the shop no longer has.
+export function isMissingProductError(error) {
+  return error?.code === 'API_ERROR' && String(error.message || '').toLowerCase().includes('no product with sku');
+}
+
+export async function getMissingProducts() {
+  const { zureqMissingProducts = [] } = await chrome.storage.local.get({ zureqMissingProducts: [] });
+  return Array.isArray(zureqMissingProducts) ? zureqMissingProducts : [];
+}
+
+export async function rememberMissingProduct(product) {
+  const missing = await getMissingProducts();
+  const key = missingKey(product);
+  if (missing.includes(key)) return missing;
+  const next = [...missing, key].slice(-MISSING_PRODUCTS_LIMIT);
+  await chrome.storage.local.set({ zureqMissingProducts: next });
+  return next;
+}
+
+// Search rows worth showing: they have a picture and get_product has not reported them missing.
+export function shownProducts(products, missing = []) {
+  const hidden = new Set(missing);
+  return products.filter((product) => imageUrl(product) && !hidden.has(missingKey(product)));
+}
+
 export async function getSearchHistory() {
   const { zureqHistory = [] } = await chrome.storage.local.get({ zureqHistory: [] });
   return Array.isArray(zureqHistory) ? zureqHistory.slice(0, 20) : [];

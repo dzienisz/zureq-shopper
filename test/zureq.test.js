@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {
   addSearchHistory, applyLiveDetails, callTool, checkoutHandoff, checkoutSku, PRODUCT_PAGE_NOTE, chunkLines, creditCost, EMPTY_RESULT_COSTS, flagArgs, formatCredits, hasFlag, INPOST_PAY, tagProducts, freshnessLabel, getCachedShopInfo,
   getShopInfo, isRetryable, locationArgs, mapApiError, normalizeMarkets, parseMaxPrice, parseToolResponse,
-  isLowCredits, stockLabel, ZureqError
+  isLowCredits, stockLabel, ZureqError,
+  getMissingProducts, isMissingProductError, rememberMissingProduct, shownProducts
 } from '../zureq.js';
 
 const originalChrome = globalThis.chrome;
@@ -354,6 +355,42 @@ test('persists the newest search history rather than the old array', async () =>
   assert.deepEqual(await addSearchHistory('new search'), ['new search', 'old search', 'another search']);
   assert.deepEqual(saved, { zureqHistory: ['new search', 'old search', 'another search'] });
   delete globalThis.chrome;
+});
+
+test('leaves out search rows without a usable picture', () => {
+  const rows = [
+    { shopId: 'a', sku: '1', imageUrl: 'https://a.pl/1.jpg' },
+    { shopId: 'a', sku: '2' },
+    { shopId: 'a', sku: '3', imageUrl: '' },
+    { shopId: 'a', sku: '4', imageUrl: 'javascript:alert(1)' },
+    { shopId: 'a', sku: '5', images: ['https://a.pl/5.jpg'] }
+  ];
+  assert.deepEqual(shownProducts(rows).map((row) => row.sku), ['1', '5']);
+});
+
+test('remembers products get_product could not find and leaves them out of later results', async () => {
+  let stored = {};
+  globalThis.chrome = {
+    storage: { local: {
+      get: async (defaults) => ({ ...defaults, ...stored }),
+      set: async (values) => { stored = { ...stored, ...values }; }
+    } }
+  };
+  const rows = [
+    { shopId: 'a', sku: '1', imageUrl: 'https://a.pl/1.jpg' },
+    { shopId: 'a', sku: '2', imageUrl: 'https://a.pl/2.jpg' }
+  ];
+  await rememberMissingProduct(rows[1]);
+  await rememberMissingProduct(rows[1]);
+  assert.deepEqual(await getMissingProducts(), ['a::2']);
+  assert.deepEqual(shownProducts(rows, await getMissingProducts()).map((row) => row.sku), ['1']);
+  delete globalThis.chrome;
+});
+
+test('only "no product with sku" counts as a missing product', () => {
+  assert.equal(isMissingProductError(new ZureqError('API_ERROR', 'Shop "a" has no product with sku "7".')), true);
+  assert.equal(isMissingProductError(new ZureqError('API_ERROR', 'The shop did not answer in time.')), false);
+  assert.equal(isMissingProductError(new ZureqError('NETWORK_ERROR', 'has no product with sku')), false);
 });
 
 test('formats product stock labels', () => {
