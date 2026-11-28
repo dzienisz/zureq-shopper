@@ -329,6 +329,8 @@ export function imageUrl(item) {
 }
 
 const MISSING_PRODUCTS_LIMIT = 500;
+// A shop or the index can bring a product back, so a miss is only trusted for a week.
+export const MISSING_PRODUCTS_LIFETIME = 7 * 24 * 60 * 60 * 1000;
 const missingKey = (product) => `${product.shopId}::${product.sku}`;
 
 // get_product answers "<shop> has no product with sku <sku>" for search rows the shop no longer has.
@@ -336,18 +338,26 @@ export function isMissingProductError(error) {
   return error?.code === 'API_ERROR' && String(error.message || '').toLowerCase().includes('no product with sku');
 }
 
-export async function getMissingProducts() {
-  const { zureqMissingProducts = [] } = await chrome.storage.local.get({ zureqMissingProducts: [] });
-  return Array.isArray(zureqMissingProducts) ? zureqMissingProducts : [];
+// Stored as { "shopId::sku": time of the miss }.
+async function readMissingProducts(now) {
+  const { zureqMissingProducts } = await chrome.storage.local.get({ zureqMissingProducts: {} });
+  const stored = zureqMissingProducts && typeof zureqMissingProducts === 'object' && !Array.isArray(zureqMissingProducts)
+    ? zureqMissingProducts : {};
+  return Object.entries(stored)
+    .filter(([, missedAt]) => Number.isFinite(missedAt) && now - missedAt < MISSING_PRODUCTS_LIFETIME);
 }
 
-export async function rememberMissingProduct(product) {
-  const missing = await getMissingProducts();
+export async function getMissingProducts(now = Date.now()) {
+  return (await readMissingProducts(now)).map(([key]) => key);
+}
+
+export async function rememberMissingProduct(product, now = Date.now()) {
   const key = missingKey(product);
-  if (missing.includes(key)) return missing;
-  const next = [...missing, key].slice(-MISSING_PRODUCTS_LIMIT);
-  await chrome.storage.local.set({ zureqMissingProducts: next });
-  return next;
+  const entries = [...(await readMissingProducts(now)).filter(([entryKey]) => entryKey !== key), [key, now]]
+    .sort(([, left], [, right]) => left - right)
+    .slice(-MISSING_PRODUCTS_LIMIT);
+  await chrome.storage.local.set({ zureqMissingProducts: Object.fromEntries(entries) });
+  return entries.map(([entryKey]) => entryKey);
 }
 
 export function withoutMissing(products, missing = []) {

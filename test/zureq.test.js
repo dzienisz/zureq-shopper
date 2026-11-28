@@ -380,6 +380,14 @@ test('remembers products get_product could not find and leaves them out of later
     { shopId: 'a', sku: '1', imageUrl: 'https://a.pl/1.jpg' },
     { shopId: 'a', sku: '2', imageUrl: 'https://a.pl/2.jpg' }
   ];
+  const day = 24 * 60 * 60 * 1000;
+  await rememberMissingProduct(rows[1], 0);
+  assert.deepEqual(await getMissingProducts(6 * day), ['a::2']);
+  // A miss is trusted for a week, then the row is shown again.
+  assert.deepEqual(await getMissingProducts(7 * day), []);
+  await rememberMissingProduct(rows[0], 8 * day);
+  assert.deepEqual(stored.zureqMissingProducts, { 'a::1': 8 * day });
+  stored = {};
   await rememberMissingProduct(rows[1]);
   await rememberMissingProduct(rows[1]);
   assert.deepEqual(await getMissingProducts(), ['a::2']);
