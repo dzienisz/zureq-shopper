@@ -2,7 +2,8 @@ import {
   applyLiveDetails, TOOL_COSTS, ZureqError, addSearchHistory, cacheMarkets, callTool, chunkLines, creditCost,
   checkoutHandoff, checkoutSku, flagArgs, formatCredits, hasFlag, INPOST_PAY, tagProducts,
   freshnessLabel, getCachedMarkets, getCachedShopInfo, getSearchHistory,
-  getShopInfo, isLowCredits, locationArgs, normalizeMarkets, parseMaxPrice, stockLabel
+  getShopInfo, isLowCredits, locationArgs, normalizeMarkets, parseMaxPrice, stockLabel,
+  getMissingProducts, imageCandidates, imageUrl, isMissingProductError, rememberMissingProduct, shownProducts
 } from './zureq.js';
 import { groupListPicks, MAX_LIST_ITEMS, migrateListState, parseListInput } from './list.js';
 import { setBusy, skeletonHtml } from './loading.js';
@@ -61,22 +62,6 @@ function ratePromptVisibilityChanged() {
     return;
   }
   maybeShowRatePrompt();
-}
-function imageCandidates(item) {
-  return [
-    item?.imageUrl, item?.image_url, item?.image, item?.thumbnailUrl,
-    item?.thumbnail_url, item?.thumbnail, Array.isArray(item?.images) ? item.images[0] : null
-  ];
-}
-function imageUrl(item) {
-  for (const candidate of imageCandidates(item)) {
-    if (typeof candidate !== 'string' || !candidate.trim()) continue;
-    try {
-      const url = new URL(candidate.trim());
-      if (url.protocol === 'http:' || url.protocol === 'https:') return url.href;
-    } catch {}
-  }
-  return '';
 }
 function imageMarkup(item, shopName, className, placeholderWhenMissing = false) {
   const shop = String(shopName || 'Shop').trim() || 'Shop';
@@ -321,7 +306,7 @@ async function search(event) {
   results.innerHTML = skeletonHtml('product', Math.min(args.limit, 4));
   try {
     const data = await tool('search_products', args);
-    state.products = tagProducts(data?.products || data?.items || [], args.flags);
+    state.products = shownProducts(tagProducts(data?.products || data?.items || [], args.flags), await getMissingProducts());
     state.lastSearch = { query: args.query, country: args.country || args.region || '' };
     state.details.clear();
     state.history = await addSearchHistory(query);
@@ -367,6 +352,11 @@ async function showDetails(card, button) {
     state.details.set(key, productDetails);
     renderProducts();
   } catch (error) {
+    if (isMissingProductError(error)) {
+      await rememberMissingProduct(product);
+      state.products = state.products.filter((item) => productKey(item) !== key);
+      renderProducts();
+    }
     handleError(error);
   } finally {
     if (button?.isConnected) setBusy(button, false);
@@ -541,6 +531,7 @@ async function loadListPickDetails(part, pick) {
     }
     await saveList();
   } catch (error) {
+    if (isMissingProductError(error)) await rememberMissingProduct(pick);
     if (part.pick && productKey(part.pick) === key) {
       part.detailError = error instanceof ZureqError ? error.message : 'Could not load product details.';
       part.detailErrorKey = key;
@@ -613,7 +604,7 @@ async function searchListItems() {
           inStockOnly: true,
           limit: 5
         });
-        part.candidates = (data?.products || data?.items || []).slice(0, 5);
+        part.candidates = shownProducts(data?.products || data?.items || [], await getMissingProducts()).slice(0, 5);
         part.searched = true;
         part.error = '';
       } catch (error) {

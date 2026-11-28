@@ -127,7 +127,7 @@ test('checkWatchlist appends prices and caps history at the 90 newest points', a
   });
   for (let price = 1; price <= 95; price += 1) {
     await checkWatchlist(async () => ({
-      products: [{ name: 'Lamp', price, currency: 'PLN' }]
+      products: [{ name: 'Lamp', price, currency: 'PLN', imageUrl: 'https://shop.example/p.jpg' }]
     }));
   }
   const history = (await getWatches())[0].history;
@@ -260,7 +260,7 @@ test('checkWatchlist notifies newly cheaper watches', async () => {
   const cleanup = storageHarness(initial);
   const notifications = [];
   const result = await checkWatchlist(
-    async (_name, args) => ({ products: [{ name: args.query, price: args.query === 'lamp' ? 80 : 60, currency: 'PLN' }] }),
+    async (_name, args) => ({ products: [{ name: args.query, price: args.query === 'lamp' ? 80 : 60, currency: 'PLN', imageUrl: 'https://shop.example/p.jpg' }] }),
     { notify: (watch) => notifications.push(watch.id), setBadge: (count) => { assert.equal(count, 1); } }
   );
   assert.equal(result.checked, 2);
@@ -288,7 +288,7 @@ test('checkWatchlist alerts on target-hit transitions and rearms after the targe
   let price = 41.08;
   await setWatchTarget('watch-target', 42.08);
   const check = () => checkWatchlist(
-    async () => ({ products: [{ name: 'Lamp', price, currency: 'PLN' }] }),
+    async () => ({ products: [{ name: 'Lamp', price, currency: 'PLN', imageUrl: 'https://shop.example/p.jpg' }] }),
     { notify: (watch) => notifications.push(watch.id) }
   );
 
@@ -494,7 +494,7 @@ test('a missing product SKU marks its watch unavailable and continues', async ()
     if (name === 'get_product') {
       throw new ZureqError('API_ERROR', 'Shop shop-a has no product with sku missing');
     }
-    return { products: [{ name: 'Desk', price: 80, currency: 'PLN' }] };
+    return { products: [{ name: 'Desk', price: 80, currency: 'PLN', imageUrl: 'https://shop.example/p.jpg' }] };
   }, { notify: (watch) => notifications.push(watch.id) });
 
   assert.equal(result.checked, 2);
@@ -531,7 +531,7 @@ test('checkWatchlist does not re-alert a seen price unless it drops further', as
   const cleanup = storageHarness(initial);
   const notifications = [];
   const result = await checkWatchlist(
-    async (_name, args) => ({ products: [{ name: args.query, price: args.query === 'lamp' ? 80 : 70, currency: 'PLN' }] }),
+    async (_name, args) => ({ products: [{ name: args.query, price: args.query === 'lamp' ? 80 : 70, currency: 'PLN', imageUrl: 'https://shop.example/p.jpg' }] }),
     { notify: (watch) => notifications.push(watch.id) }
   );
   assert.equal(result.alerts, 1);
