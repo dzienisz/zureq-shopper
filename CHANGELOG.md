@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.9.1] - 2026-11-28
+
+- Search, List and auto-compare leave out results that have no picture.
+- A product the shop reports as “no product with sku” is removed from the results and left out of later searches for 7 days.
+- Watched searches compare prices against the same results the panel shows.
+
 ## [1.9.0] - 2026-11-18
 
 - Search: “InPost Pay only” filter, and an InPost Pay badge on products that support it.
