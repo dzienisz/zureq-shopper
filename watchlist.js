@@ -1,4 +1,4 @@
-import { applyLiveDetails, locationArgs, ZureqError } from './zureq.js';
+import { applyLiveDetails, getMissingProducts, locationArgs, shownProducts, ZureqError } from './zureq.js';
 
 export const WATCH_ALARM = 'zureq-watchlist';
 export const WATCH_INTERVALS = Object.freeze({
@@ -290,7 +290,8 @@ export async function checkWatchlist(callTool, { notify = () => {}, setBadge = (
       } else {
         const args = { query: watch.query, ...locationArgs(watch.country), inStockOnly: true, limit: 10 };
         const data = await callTool('search_products', args);
-        updated = applyResult(watch, evaluateWatch(watch, data?.products || []), checkedAt);
+        // Same rows the panel showed when the watch took its starting price.
+        updated = applyResult(watch, evaluateWatch(watch, shownProducts(data?.products || [], await getMissingProducts())), checkedAt);
       }
       applyAlertState(watch, updated);
       if (Number.isFinite(updated.lastPrice)
