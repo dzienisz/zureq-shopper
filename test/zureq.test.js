@@ -4,7 +4,7 @@ import {
   addSearchHistory, applyLiveDetails, callTool, checkoutHandoff, checkoutSku, PRODUCT_PAGE_NOTE, chunkLines, creditCost, EMPTY_RESULT_COSTS, flagArgs, formatCredits, hasFlag, INPOST_PAY, tagProducts, freshnessLabel, getCachedShopInfo,
   getShopInfo, isRetryable, locationArgs, mapApiError, normalizeMarkets, parseMaxPrice, parseToolResponse,
   isLowCredits, stockLabel, ZureqError,
-  getMissingProducts, isMissingProductError, rememberMissingProduct, shownProducts
+  getMissingProducts, isMissingProductError, rememberMissingProduct, shownProducts, withoutMissing
 } from '../zureq.js';
 
 const originalChrome = globalThis.chrome;
@@ -384,6 +384,8 @@ test('remembers products get_product could not find and leaves them out of later
   await rememberMissingProduct(rows[1]);
   assert.deepEqual(await getMissingProducts(), ['a::2']);
   assert.deepEqual(shownProducts(rows, await getMissingProducts()).map((row) => row.sku), ['1']);
+  // Auto-compare cache entries keep no image fields.
+  assert.deepEqual(withoutMissing([{ shopId: 'a', sku: '1' }, { shopId: 'a', sku: '2' }], await getMissingProducts()).map((row) => row.sku), ['1']);
   delete globalThis.chrome;
 });
 

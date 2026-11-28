@@ -1,4 +1,4 @@
-import { callTool, getMissingProducts, locationArgs, shownProducts } from './zureq.js';
+import { callTool, getMissingProducts, locationArgs, shownProducts, withoutMissing } from './zureq.js';
 import { checkWatchlist, WATCH_ALARM, WATCH_INTERVALS } from './watchlist.js';
 import { cacheKey, getCached, marketForSite, pickBest, putCached } from './autocompare.js';
 
@@ -100,7 +100,7 @@ async function autoCompare(message) {
   const stored = await chrome.storage.local.get({ zureqAutoCompareCache: {} });
   const cache = stored.zureqAutoCompareCache || {};
   const cached = getCached(cache, key);
-  if (cached) return { ...pickBest(shownProducts(cached.products, await getMissingProducts()), message.source || {}), fromCache: true, ok: true };
+  if (cached) return { ...pickBest(withoutMissing(cached.products, await getMissingProducts()), message.source || {}), fromCache: true, ok: true };
   let request = autoCompareInFlight.get(key);
   if (!request) {
     request = (async () => {

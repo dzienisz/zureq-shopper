@@ -350,10 +350,14 @@ export async function rememberMissingProduct(product) {
   return next;
 }
 
+export function withoutMissing(products, missing = []) {
+  const hidden = new Set(missing);
+  return products.filter((product) => !hidden.has(missingKey(product)));
+}
+
 // Search rows worth showing: they have a picture and get_product has not reported them missing.
 export function shownProducts(products, missing = []) {
-  const hidden = new Set(missing);
-  return products.filter((product) => imageUrl(product) && !hidden.has(missingKey(product)));
+  return withoutMissing(products, missing).filter((product) => imageUrl(product));
 }
 
 export async function getSearchHistory() {
