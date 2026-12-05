@@ -2,7 +2,7 @@ import {
   applyLiveDetails, TOOL_COSTS, ZureqError, addSearchHistory, cacheMarkets, callTool, chunkLines, creditCost,
   checkoutHandoff, checkoutSku, flagArgs, formatCredits, hasFlag, INPOST_PAY, tagProducts,
   freshnessLabel, getCachedMarkets, getCachedShopInfo, getSearchHistory,
-  getShopInfo, isLowCredits, locationArgs, normalizeMarkets, parseMaxPrice, stockLabel,
+  getShopInfo, isLowCredits, locationArgs, normalizeMarkets, parseMaxPrice, sampleQueriesFor, stockLabel,
   getMissingProducts, imageCandidates, imageUrl, isMissingProductError, rememberMissingProduct, shownProducts
 } from './zureq.js';
 import { groupListPicks, MAX_LIST_ITEMS, migrateListState, parseListInput } from './list.js';
@@ -183,7 +183,16 @@ async function loadMarkets() {
     state.markets.filter((market) => market.code !== 'EU').map((market) => `<option value="${esc(market.code)}">${esc(market.label)}${market.count != null ? ` (${esc(market.count)})` : ''}</option>`).join('');
 }
 function renderHistory() {
-  $('history').innerHTML = state.history.length ? `<span class="muted">Recent</span>${state.history.slice(0, 6).map((query) => `<button class="chip history-chip" data-query="${esc(query)}" title="${esc(query)}">${esc(query)}</button>`).join('')}` : '';
+  if (state.history.length) {
+    $('history').innerHTML = `<span class="muted">Recent</span>${state.history.slice(0, 6).map((query) => `<button type="button" class="chip history-chip" data-query="${esc(query)}" title="${esc(query)}">${esc(query)}</button>`).join('')}`;
+    return;
+  }
+  if (state.lastSearch || state.searching) {
+    $('history').innerHTML = '';
+    return;
+  }
+  const samples = sampleQueriesFor($('country')?.value);
+  $('history').innerHTML = `<span class="muted">Try</span>${samples.map((query) => `<button type="button" class="chip history-chip sample-chip" data-query="${esc(query)}" title="${esc(query)}">${esc(query)}</button>`).join('')}`;
 }
 function priceValue(product) {
   const value = Number(product.price ?? product.convertedPrice ?? product.minPrice);
@@ -301,6 +310,7 @@ async function search(event) {
   const button = event?.submitter || $('search-form').querySelector('[type="submit"]');
   const results = $('search-results');
   state.searching = true;
+  if (!state.history.length) renderHistory();
   setBusy(button, true, 'Searching…');
   results.setAttribute('aria-busy', 'true');
   results.innerHTML = skeletonHtml('product', Math.min(args.limit, 4));
@@ -321,6 +331,7 @@ async function search(event) {
     handleError(error);
   } finally {
     state.searching = false;
+    if (!state.history.length) renderHistory();
     if (button?.isConnected) setBusy(button, false);
     results.removeAttribute('aria-busy');
   }
@@ -828,6 +839,9 @@ window.addEventListener('focus', maybeShowRatePrompt);
 document.addEventListener('visibilitychange', ratePromptVisibilityChanged);
 $('search-form').addEventListener('submit', search);
 $('sort').addEventListener('change', renderProducts);
+$('country').addEventListener('change', () => {
+  if (!state.history.length) renderHistory();
+});
 $('usage-toggle').addEventListener('click', toggleUsagePopover);
 $('refresh-usage').addEventListener('click', () => refreshUsage(true));
 $('open-options').addEventListener('click', () => chrome.runtime.openOptionsPage());
@@ -1028,6 +1042,7 @@ async function updateCredentialState() {
       if ([...$('country').options].some((option) => option.value === selectedCountry)) {
         $('country').value = selectedCountry;
       }
+      if (!state.history.length) renderHistory();
       if ([...$('list-country').options].some((option) => option.value === selectedListCountry)) {
         $('list-country').value = selectedListCountry;
       }
@@ -1087,6 +1102,7 @@ async function init() {
     }
     $('list-country').innerHTML = $('country').innerHTML;
     if (settings.defaultCountry) $('country').value = settings.defaultCountry;
+    if (!state.history.length) renderHistory();
     $('list-country').value = settings.defaultCountry || '';
     state.list.country = $('list-country').value;
     await renderWatches();
