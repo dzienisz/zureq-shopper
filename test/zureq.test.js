@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   addSearchHistory, applyLiveDetails, callTool, checkoutHandoff, checkoutSku, PRODUCT_PAGE_NOTE, chunkLines, creditCost, EMPTY_RESULT_COSTS, flagArgs, formatCredits, hasFlag, INPOST_PAY, tagProducts, freshnessLabel, getCachedShopInfo,
   getShopInfo, isRetryable, locationArgs, mapApiError, normalizeMarkets, parseMaxPrice, parseToolResponse,
-  isLowCredits, stockLabel, ZureqError,
+  isLowCredits, sampleQueriesFor, stockLabel, ZureqError,
   getMissingProducts, isMissingProductError, rememberMissingProduct, shownProducts, withoutMissing
 } from '../zureq.js';
 
@@ -534,4 +534,14 @@ test('a checkout link that is the product page is not presented as a prepared ca
   assert.deepEqual(checkoutHandoff({ url: 'https://shop.example/?add-to-cart=7' }, 'https://shop.example/'), { url: 'https://shop.example/?add-to-cart=7', cartPrepared: true, note: '' });
   assert.deepEqual(checkoutHandoff({ checkoutUrl: 'https://shop.example/cart/1:1' }, undefined).cartPrepared, true);
   assert.deepEqual(checkoutHandoff({}, productUrl), { url: '', cartPrepared: false, note: '' });
+});
+
+test('picks country-matched sample queries and returns a fresh copy', () => {
+  const pl = sampleQueriesFor('pl');
+  assert.deepEqual(pl, ['kawa ziarnista', 'klawiatura mechaniczna', 'lampka biurkowa', 'hub USB-C']);
+  assert.deepEqual(sampleQueriesFor('AT'), ['Kaffeebohnen', 'Schreibtischlampe', 'USB-C Hub', 'mechanische Tastatur']);
+  assert.deepEqual(sampleQueriesFor(''), ['USB-C hub', 'desk lamp', 'coffee beans', 'mechanical keyboard']);
+  assert.deepEqual(sampleQueriesFor('US'), sampleQueriesFor('EU'));
+  pl.push('mutated');
+  assert.equal(sampleQueriesFor('PL').length, 4);
 });
