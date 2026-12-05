@@ -869,7 +869,7 @@ $('rate-prompt-dismiss').addEventListener('click', () => {
   chrome.storage.local.set({ ratePromptDone: true });
   $('rate-prompt').classList.add('hidden');
 });
-$('history').addEventListener('click', (event) => { const button = event.target.closest('.history-chip'); if (button) { $('query').value = button.dataset.query; search(event); } });
+$('history').addEventListener('click', (event) => { const button = event.target.closest('.history-chip'); if (button) { $('query').value = button.dataset.query; $('search-form').requestSubmit(); } });
 $('search-results').addEventListener('click', (event) => {
   const button = event.target.closest('[data-action]');
   if (!button) return;
