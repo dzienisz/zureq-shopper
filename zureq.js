@@ -301,6 +301,17 @@ export async function callTool(name, args = {}, options = {}) {
   throw new ZureqError('RATE_LIMIT', 'Zureq is rate limiting requests. Please try again shortly.');
 }
 
+const SAMPLE_QUERIES = {
+  PL: ['kawa ziarnista', 'klawiatura mechaniczna', 'lampka biurkowa', 'hub USB-C'],
+  AT: ['Kaffeebohnen', 'Schreibtischlampe', 'USB-C Hub', 'mechanische Tastatur'],
+  default: ['USB-C hub', 'desk lamp', 'coffee beans', 'mechanical keyboard']
+};
+
+export function sampleQueriesFor(country) {
+  const code = String(country || '').trim().toUpperCase();
+  return [...(SAMPLE_QUERIES[code] || SAMPLE_QUERIES.default)];
+}
+
 export async function addSearchHistory(query) {
   const clean = String(query || '').trim();
   if (!clean) return [];
