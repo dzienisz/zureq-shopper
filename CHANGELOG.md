@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.9.2] - 2026-12-07
+
+- Search: show clickable, country-matched sample queries in the empty state before you have search history.
+
 ## [1.9.1] - 2026-11-28
 
 - Search, List and auto-compare leave out results that have no picture.
