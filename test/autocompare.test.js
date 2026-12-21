@@ -32,7 +32,15 @@ test('pickBest filters currency and reports cheaper offers', () => {
   const result = pickBest([product(250), product(199), product(80, 'EUR')], { price: 220, currency: 'PLN' });
   assert.equal(result.best.price, 199);
   assert.equal(result.cheaper, true);
-  assert.equal(pickBest([product(250)], { price: 220, currency: 'PLN' }).cheaper, false);
+  assert.equal(result.savings, 21);
+  assert.equal(result.savingsPercent, 10);
+  const notCheaper = pickBest([product(250)], { price: 220, currency: 'PLN' });
+  assert.equal(notCheaper.cheaper, false);
+  assert.equal(notCheaper.savings, null);
+  assert.equal(notCheaper.savingsPercent, null);
+  const fractional = pickBest([product(99.5)], { price: 120.25, currency: 'PLN' });
+  assert.equal(fractional.savings, 20.75);
+  assert.equal(fractional.savingsPercent, 17);
 });
 
 test('cache entries expire after the configured TTL', () => {
