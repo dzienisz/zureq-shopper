@@ -89,6 +89,7 @@ test('detects supported product paths and rejects unrelated paths', () => {
   assert.equal(scan.isProductPage('www.x-kom.pl', '/laptops', empty), false);
   assert.equal(scan.isProductPage('www.empik.com', '/szukaj/produkt?q=kawa', empty), false);
   assert.equal(scan.isProductPage('www.morele.net', '/kategoria/karty-graficzne/', empty), false);
+  assert.equal(scan.isProductPage('www.morele.net', '/kategoria/karty-graficzne-12/', empty), false);
   assert.equal(scan.isProductPage('www.euro.com.pl', '/sluchawki.html', empty), false);
   assert.equal(scan.isProductPage('mediamarkt.pl', '/pl/category/sluchawki.html', empty), false);
   assert.equal(scan.isProductPage('www.decathlon.pl', '/browse/c0-sporty', empty), false);

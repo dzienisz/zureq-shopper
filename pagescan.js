@@ -108,7 +108,7 @@
     if (/^(?:www\.)?ebay\.[a-z.]+$/i.test(host) && /\/itm\//i.test(path)) return true;
     if (/^(?:www\.)?x-kom\.pl$/i.test(host) && /^\/p\//i.test(path)) return true;
     if (/^(?:www\.)?empik\.com$/i.test(host) && /,p\d+,/i.test(path)) return true;
-    if (/^(?:www\.)?morele\.net$/i.test(host) && /-\d+\/?$/i.test(path)) return true;
+    if (/^(?:www\.)?morele\.net$/i.test(host) && /^\/[^/]+-\d{5,}\/?$/i.test(path)) return true;
     if (/^(?:www\.)?euro\.com\.pl$/i.test(host) && /\.bhtml$/i.test(path)) return true;
     if (/^(?:www\.)?mediamarkt\.pl$/i.test(host) && /\/(?:pl\/product|produkt)\//i.test(path)) return true;
     if (/^(?:www\.)?decathlon\.pl$/i.test(host) && /^\/p\//i.test(path)) return true;
