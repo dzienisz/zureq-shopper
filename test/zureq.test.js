@@ -556,5 +556,9 @@ test('formats results summary with count, duration, and single-currency lowest p
     formatResultsSummary([{ price: 50, currency: 'USD' }, { price: 199, currency: 'PLN' }], 500),
     '2 results · 0.5 s'
   );
+  assert.equal(
+    formatResultsSummary([{ price: null, currency: 'PLN' }, { price: '', currency: 'PLN' }, { price: 129, currency: 'PLN' }], 400),
+    '3 results · 0.4 s · from 129 PLN'
+  );
   assert.equal(formatResultsSummary([], null), '0 results');
 });
