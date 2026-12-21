@@ -1,6 +1,6 @@
 import {
   applyLiveDetails, TOOL_COSTS, ZureqError, addSearchHistory, cacheMarkets, callTool, chunkLines, creditCost,
-  checkoutHandoff, checkoutSku, flagArgs, formatCredits, hasFlag, INPOST_PAY, tagProducts,
+  checkoutHandoff, checkoutSku, flagArgs, formatCredits, formatResultsSummary, hasFlag, INPOST_PAY, tagProducts,
   freshnessLabel, getCachedMarkets, getCachedShopInfo, getSearchHistory,
   getShopInfo, isLowCredits, locationArgs, normalizeMarkets, parseMaxPrice, sampleQueriesFor, stockLabel,
   getMissingProducts, imageCandidates, imageUrl, isMissingProductError, rememberMissingProduct, shownProducts
@@ -290,7 +290,8 @@ function renderProducts() {
     return `<article class="card" data-shop-id="${esc(product.shopId)}" data-sku="${esc(product.sku)}">${image}<div class="product-copy"><h3>${esc(decodeEntities(product.name))}</h3><div class="product-shop">${esc(shopName)}</div><div class="price">${esc(product.price)} ${esc(product.currency || '')}${previousPriceNote}${cheaper ? ' <span class="cheaper">cheaper</span>' : ''}</div>${outOfStock}${inpostPay}</div><div class="card-actions"><button data-action="details">${details ? 'Hide details' : 'Details'}</button><button data-action="checkout">Checkout</button><button data-action="watch">Watch</button></div>${detailHtml}</article>`;
   }).join('') : '<p class="hint">No products found. Try a broader query or another country.</p>';
   if (products.length) {
-    $('search-results').insertAdjacentHTML('afterbegin', '<div class="watch-search-row"><button data-action="watch-search">Watch this search</button></div>');
+    const summary = formatResultsSummary(products, state.lastSearch?.durationMs);
+    $('search-results').insertAdjacentHTML('afterbegin', `<div class="results-bar"><span class="results-summary" title="${esc(summary)}">${esc(summary)}</span><button data-action="watch-search">Watch search</button></div>`);
   }
 }
 async function search(event) {
@@ -314,10 +315,12 @@ async function search(event) {
   setBusy(button, true, 'Searching…');
   results.setAttribute('aria-busy', 'true');
   results.innerHTML = skeletonHtml('product', Math.min(args.limit, 4));
+  const startedAt = performance.now();
   try {
     const data = await tool('search_products', args);
+    const durationMs = Math.max(0, Math.round(performance.now() - startedAt));
     state.products = shownProducts(tagProducts(data?.products || data?.items || [], args.flags), await getMissingProducts());
-    state.lastSearch = { query: args.query, country: args.country || args.region || '' };
+    state.lastSearch = { query: args.query, country: args.country || args.region || '', durationMs };
     state.details.clear();
     state.history = await addSearchHistory(query);
     renderHistory();
@@ -1124,5 +1127,33 @@ async function init() {
     if (queuedPending && queuedPending !== pending) await applyPending(queuedPending);
   } catch (error) { handleError(error); }
 }
+function updateFilterToggleState() {
+  const toggle = $('filters-toggle');
+  if (!toggle) return;
+  const active = Boolean($('max-price')?.value.trim()) || $('limit')?.value !== '10' || $('sort')?.value !== 'relevance';
+  toggle.classList.toggle('has-active', active);
+}
+$('filters-toggle')?.addEventListener('click', () => {
+  const panel = $('advanced-filters');
+  const toggle = $('filters-toggle');
+  if (!panel || !toggle) return;
+  const open = panel.classList.toggle('hidden') === false;
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.textContent = open ? 'Filters ▴' : 'Filters ▾';
+});
+['max-price', 'limit', 'sort'].forEach((id) => {
+  $(id)?.addEventListener('input', updateFilterToggleState);
+  $(id)?.addEventListener('change', updateFilterToggleState);
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
+  const target = event.target;
+  if (target instanceof HTMLElement && (target.matches('input, textarea, select') || target.isContentEditable)) return;
+  if (activeTab() !== 'search' || state.usage.noKey) return;
+  event.preventDefault();
+  $('query')?.focus();
+  $('query')?.select();
+});
+
 init();
 maybeShowRatePrompt();

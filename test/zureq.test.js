@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  addSearchHistory, applyLiveDetails, callTool, checkoutHandoff, checkoutSku, PRODUCT_PAGE_NOTE, chunkLines, creditCost, EMPTY_RESULT_COSTS, flagArgs, formatCredits, hasFlag, INPOST_PAY, tagProducts, freshnessLabel, getCachedShopInfo,
+  addSearchHistory, applyLiveDetails, callTool, checkoutHandoff, checkoutSku, PRODUCT_PAGE_NOTE, chunkLines, creditCost, EMPTY_RESULT_COSTS, flagArgs, formatCredits, formatResultsSummary, hasFlag, INPOST_PAY, tagProducts, freshnessLabel, getCachedShopInfo,
   getShopInfo, isRetryable, locationArgs, mapApiError, normalizeMarkets, parseMaxPrice, parseToolResponse,
   isLowCredits, sampleQueriesFor, stockLabel, ZureqError,
   getMissingProducts, isMissingProductError, rememberMissingProduct, shownProducts, withoutMissing
@@ -544,4 +544,17 @@ test('picks country-matched sample queries and returns a fresh copy', () => {
   assert.deepEqual(sampleQueriesFor('US'), sampleQueriesFor('EU'));
   pl.push('mutated');
   assert.equal(sampleQueriesFor('PL').length, 4);
+});
+
+test('formats results summary with count, duration, and single-currency lowest price', () => {
+  assert.equal(
+    formatResultsSummary([{ price: 199, currency: 'PLN' }, { price: 129, currency: 'pln' }], 840),
+    '2 results · 0.8 s · from 129 PLN'
+  );
+  assert.equal(formatResultsSummary([{ price: 50, currency: 'USD' }], 1250), '1 result · 1.3 s · from 50 USD');
+  assert.equal(
+    formatResultsSummary([{ price: 50, currency: 'USD' }, { price: 199, currency: 'PLN' }], 500),
+    '2 results · 0.5 s'
+  );
+  assert.equal(formatResultsSummary([], null), '0 results');
 });
