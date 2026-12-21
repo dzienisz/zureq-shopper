@@ -1133,13 +1133,21 @@ function updateFilterToggleState() {
   const active = Boolean($('max-price')?.value.trim()) || $('limit')?.value !== '10' || $('sort')?.value !== 'relevance';
   toggle.classList.toggle('has-active', active);
 }
-$('filters-toggle')?.addEventListener('click', () => {
+function setAdvancedFiltersOpen(open) {
   const panel = $('advanced-filters');
   const toggle = $('filters-toggle');
   if (!panel || !toggle) return;
-  const open = panel.classList.toggle('hidden') === false;
+  panel.classList.toggle('hidden', !open);
   toggle.setAttribute('aria-expanded', String(open));
   toggle.textContent = open ? 'Filters ▴' : 'Filters ▾';
+}
+$('filters-toggle')?.addEventListener('click', () => {
+  const panel = $('advanced-filters');
+  if (!panel) return;
+  setAdvancedFiltersOpen(panel.classList.contains('hidden'));
+});
+$('max-price')?.addEventListener('invalid', () => {
+  setAdvancedFiltersOpen(true);
 });
 ['max-price', 'limit', 'sort'].forEach((id) => {
   $(id)?.addEventListener('input', updateFilterToggleState);
