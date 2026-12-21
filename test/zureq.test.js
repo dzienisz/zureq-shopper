@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   addSearchHistory, applyLiveDetails, callTool, checkoutHandoff, checkoutSku, PRODUCT_PAGE_NOTE, chunkLines, creditCost, EMPTY_RESULT_COSTS, flagArgs, formatCredits, formatResultsSummary, hasFlag, INPOST_PAY, tagProducts, freshnessLabel, getCachedShopInfo,
   getShopInfo, isRetryable, locationArgs, mapApiError, normalizeMarkets, parseMaxPrice, parseToolResponse,
-  isLowCredits, sampleQueriesFor, stockLabel, ZureqError,
+  isLowCredits, sampleQueriesFor, savingsBadge, stockLabel, ZureqError,
   getMissingProducts, isMissingProductError, rememberMissingProduct, shownProducts, withoutMissing
 } from '../zureq.js';
 
@@ -561,4 +561,19 @@ test('formats results summary with count, duration, and single-currency lowest p
     '3 results · 0.4 s · from 129 PLN'
   );
   assert.equal(formatResultsSummary([], null), '0 results');
+});
+
+test('computes savings badge for cheaper same-currency offers only', () => {
+  assert.deepEqual(
+    savingsBadge({ price: 155, currency: 'PLN' }, { price: 200, currency: 'pln' }),
+    { amount: 45, percent: 23, currency: 'PLN', label: '-45 PLN (-23%)' }
+  );
+  assert.deepEqual(
+    savingsBadge({ price: 99.5, currency: 'EUR' }, { price: 100, currency: 'EUR' }),
+    { amount: 0.5, percent: 1, currency: 'EUR', label: '-0.50 EUR (-1%)' }
+  );
+  assert.equal(savingsBadge({ price: 99.8, currency: 'EUR' }, { price: 100, currency: 'EUR' }).label, '-0.20 EUR');
+  assert.equal(savingsBadge({ price: 200, currency: 'PLN' }, { price: 200, currency: 'PLN' }), null);
+  assert.equal(savingsBadge({ price: 150, currency: 'EUR' }, { price: 200, currency: 'PLN' }), null);
+  assert.equal(savingsBadge({ price: 150, currency: 'PLN' }, null), null);
 });

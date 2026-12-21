@@ -453,4 +453,20 @@ export function formatResultsSummary(products, durationMs = null) {
   return parts.join(' · ');
 }
 
+export function savingsBadge(product, source) {
+  const sourcePrice = Number(source?.price);
+  const productPrice = Number(product?.price);
+  const sourceCurrency = String(source?.currency || '').trim().toUpperCase();
+  const productCurrency = String(product?.currency || '').trim().toUpperCase();
+  if (!Number.isFinite(sourcePrice) || sourcePrice <= 0 || !Number.isFinite(productPrice)) return null;
+  if (!sourceCurrency || sourceCurrency !== productCurrency) return null;
+  if (productPrice >= sourcePrice) return null;
+  const amount = Math.round((sourcePrice - productPrice) * 100) / 100;
+  if (amount <= 0) return null;
+  const percent = Math.round(((sourcePrice - productPrice) / sourcePrice) * 100);
+  const formatted = Number.isInteger(amount) ? String(amount) : amount.toFixed(2);
+  const label = percent >= 1 ? `-${formatted} ${productCurrency} (-${percent}%)` : `-${formatted} ${productCurrency}`;
+  return { amount, percent, currency: productCurrency, label };
+}
+
 export { API_URL };
