@@ -11,7 +11,7 @@
     <h1 class="brand-lockup" aria-label="ZUREQ Shopper"><img src="icons/zureq-mark.svg" width="28" height="28" alt=""><span class="brand-name">ZUREQ</span><span class="brand-product">Shopper</span></h1>
     <div class="header-actions">
       <button class="usage-badge" id="usage-toggle" type="button" aria-controls="usage-popover" aria-expanded="false">—</button>
-      <button class="icon-button" id="open-options" title="Open options" aria-label="Open options">⚙</button>
+      <button class="icon-button" id="open-options" title="Open options" aria-label="Open options"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     </div>
     <section id="usage-popover" class="usage-popover hidden" role="region" aria-labelledby="usage-popover-title">
       <div class="usage-heading">
@@ -52,22 +52,26 @@
     <section id="search-panel" class="panel">
       <div id="source-banner" class="source-banner hidden"></div>
       <form id="search-form">
-        <label class="search-box"><span class="sr-only">Search products</span><input id="query" required placeholder="Search products…" autocomplete="off"><button type="submit" aria-label="Search">⌕</button></label>
-        <div class="form-grid">
-          <label>Country<select id="country"></select></label>
+        <label class="search-box">
+          <span class="sr-only">Search products</span>
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="query" required placeholder="Search products…" autocomplete="off">
+          <kbd class="search-kbd" aria-hidden="true">/</kbd>
+          <button type="submit" class="search-submit" aria-label="Search">→</button>
+        </label>
+        <div class="filter-bar">
+          <select id="country" class="country-pill" aria-label="Country"></select>
+          <label class="filter-pill"><input id="in-stock" type="checkbox" checked>In stock</label>
+          <label class="filter-pill" title="Only products you can pay for with InPost Pay"><input id="inpost-pay" type="checkbox">InPost Pay</label>
+          <button type="button" id="filters-toggle" class="filter-pill filter-toggle" aria-expanded="false" aria-controls="advanced-filters">Filters ▾</button>
+        </div>
+        <div id="advanced-filters" class="advanced-filters hidden">
           <label>Max price<input id="max-price" type="number" min="0.01" step="any" placeholder="Any"></label>
           <label>Limit<select id="limit"><option>10</option><option>20</option><option>30</option><option>50</option></select></label>
-        </div>
-        <div class="form-row between">
-          <label class="switch-label"><input id="in-stock" type="checkbox" checked><span class="switch"></span>In stock only</label>
-          <label class="sort-label">Sort<select id="sort"><option value="relevance">Relevance</option><option value="price-asc">Price ↑</option><option value="price-desc">Price ↓</option></select></label>
-        </div>
-        <div class="form-row">
-          <label class="switch-label" title="Only products you can pay for with InPost Pay"><input id="inpost-pay" type="checkbox"><span class="switch"></span>InPost Pay only</label>
+          <label>Sort<select id="sort"><option value="relevance">Relevance</option><option value="price-asc">Price ↑</option><option value="price-desc">Price ↓</option></select></label>
         </div>
       </form>
       <div id="history" class="chips"></div>
-      <p class="hint">Results are relevance-ranked; the cheapest rows are often accessories.</p>
       <div id="search-results"></div>
     </section>
 

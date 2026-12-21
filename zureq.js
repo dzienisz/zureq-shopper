@@ -432,4 +432,24 @@ export async function getShopInfo(callTool, shopId) {
   return { info, cached: false };
 }
 
+export function formatResultsSummary(products, durationMs = null) {
+  const list = Array.isArray(products) ? products : [];
+  const count = list.length;
+  const parts = [`${count} result${count === 1 ? '' : 's'}`];
+  if (Number.isFinite(durationMs) && durationMs >= 0) {
+    parts.push(`${(durationMs / 1000).toFixed(1)} s`);
+  }
+  const priced = list
+    .map((product) => ({ price: Number(product?.price), currency: String(product?.currency || '').trim().toUpperCase() }))
+    .filter((item) => Number.isFinite(item.price) && item.currency);
+  if (priced.length) {
+    const currencies = new Set(priced.map((item) => item.currency));
+    if (currencies.size === 1) {
+      const min = Math.min(...priced.map((item) => item.price));
+      parts.push(`from ${min} ${priced[0].currency}`);
+    }
+  }
+  return parts.join(' · ');
+}
+
 export { API_URL };
