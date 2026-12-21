@@ -45,7 +45,12 @@ if (chrome.sidePanel) {
 }
 
 function openPanel(tabId) {
-  return chrome.sidePanel ? chrome.sidePanel.open({ tabId }) : sidebarAction.open();
+  if (chrome.sidePanel) {
+    return typeof chrome.sidePanel.open === 'function'
+      ? chrome.sidePanel.open({ tabId }).catch(() => {})
+      : Promise.resolve();
+  }
+  return sidebarAction?.open ? sidebarAction.open().catch(() => {}) : Promise.resolve();
 }
 
 async function scheduleWatchAlarm() {

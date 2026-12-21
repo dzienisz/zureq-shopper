@@ -239,6 +239,11 @@ test('opens the side panel and saves a pending search from omnibox input', async
     assert.equal(saved[0].query, 'coffee beans');
     assert.equal(saved[0].tabId, 77);
     assert.equal(saved[0].mode, 'search');
+
+    delete globalThis.chrome.sidePanel.open;
+    await omniboxListeners[0]('desk lamp');
+    assert.equal(saved.length, 2);
+    assert.equal(saved[1].query, 'desk lamp');
   } finally {
     delete globalThis.chrome;
     delete globalThis.browser;
