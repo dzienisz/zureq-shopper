@@ -121,7 +121,7 @@
     span.className = 'status';
     span.textContent = `${best.price}${currency ? ` ${currency}` : ''} · ${best.shopName || best.shopId || 'shop'}`;
     copy.append(span);
-    find.textContent = 'See offer →';
+    find.textContent = 'Compare →';
   }
 
   find.addEventListener('click', () => {
