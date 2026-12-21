@@ -11,7 +11,10 @@ const product = (price, currency = 'PLN') => ({
 });
 
 test('maps supported Polish shop pages to Poland', () => {
-  for (const site of ['allegro.pl', 'www.ceneo.pl', 'x-kom.pl', 'mediaexpert.pl', 'amazon.pl', 'www.ebay.pl']) {
+  for (const site of [
+    'allegro.pl', 'www.ceneo.pl', 'x-kom.pl', 'mediaexpert.pl', 'amazon.pl', 'www.ebay.pl',
+    'www.empik.com', 'www.morele.net', 'www.euro.com.pl', 'mediamarkt.pl', 'www.decathlon.pl'
+  ]) {
     assert.equal(marketForSite(site, 'DE'), 'PL');
   }
 });

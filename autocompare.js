@@ -7,7 +7,10 @@ export function marketForSite(site, defaultCountry = '') {
     .replace(/^https?:\/\//, '')
     .split(/[/:?#]/, 1)[0]
     .replace(/^www\./, '');
-  if (['allegro.pl', 'ceneo.pl', 'x-kom.pl', 'mediaexpert.pl', 'amazon.pl', 'ebay.pl'].includes(host)) return 'PL';
+  if ([
+    'allegro.pl', 'ceneo.pl', 'x-kom.pl', 'mediaexpert.pl', 'amazon.pl', 'ebay.pl',
+    'empik.com', 'morele.net', 'euro.com.pl', 'mediamarkt.pl', 'decathlon.pl'
+  ].includes(host)) return 'PL';
   if (['amazon.com', 'ebay.com'].includes(host)) return 'US';
   if (['amazon.de', 'ebay.de'].includes(host)) return 'EU';
   return String(defaultCountry || '').trim().toUpperCase();

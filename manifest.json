@@ -21,7 +21,13 @@
         "https://www.ebay.pl/itm/*",
         "https://www.ebay.co.uk/itm/*",
         "https://www.x-kom.pl/p/*",
-        "https://www.mediaexpert.pl/*"
+        "https://www.mediaexpert.pl/*",
+        "https://www.empik.com/*",
+        "https://www.morele.net/*",
+        "https://www.euro.com.pl/*",
+        "https://mediamarkt.pl/*",
+        "https://www.mediamarkt.pl/*",
+        "https://www.decathlon.pl/p/*"
       ],
       "js": ["pagescan.js", "content.js"],
       "run_at": "document_idle"
