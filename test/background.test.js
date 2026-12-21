@@ -184,3 +184,63 @@ test('opens the Firefox sidebar synchronously for action and context-menu reques
     delete globalThis.browser;
   }
 });
+
+test('opens the side panel and saves a pending search from omnibox input', async () => {
+  const omniboxListeners = [];
+  const suggestions = [];
+  const opened = [];
+  const saved = [];
+  globalThis.chrome = {
+    runtime: {
+      onInstalled: event(),
+      onStartup: event(),
+      onMessage: event(),
+      setUninstallURL() {}
+    },
+    tabs: {
+      query: async () => [{ id: 77 }]
+    },
+    contextMenus: {
+      onClicked: event(),
+      removeAll: () => Promise.resolve(),
+      create() {}
+    },
+    sidePanel: {
+      setPanelBehavior: () => Promise.resolve(),
+      open: async (options) => { opened.push(options); }
+    },
+    omnibox: {
+      setDefaultSuggestion: (suggestion) => { suggestions.push(suggestion); },
+      onInputEntered: event(omniboxListeners)
+    },
+    storage: {
+      sync: { get: async () => ({}) },
+      local: { get: async () => ({}), set: async () => {} },
+      session: { set: async (value) => { saved.push(value.zureqPending); } },
+      onChanged: event()
+    },
+    alarms: { create: async () => {}, onAlarm: event() },
+    notifications: { create: async () => {}, clear: async () => {}, onClicked: event() },
+    action: { onClicked: event(), setBadgeText: async () => {}, setBadgeBackgroundColor: async () => {} }
+  };
+
+  try {
+    await import(`../background.js?omnibox=${Date.now()}`);
+    assert.deepEqual(suggestions, [{ description: 'Search ZUREQ for <match>%s</match>' }]);
+    assert.equal(omniboxListeners.length, 1);
+
+    await omniboxListeners[0]('   ');
+    assert.deepEqual(opened, []);
+    assert.deepEqual(saved, []);
+
+    await omniboxListeners[0]('  coffee beans  ');
+    assert.deepEqual(opened, [{ tabId: 77 }]);
+    assert.equal(saved.length, 1);
+    assert.equal(saved[0].query, 'coffee beans');
+    assert.equal(saved[0].tabId, 77);
+    assert.equal(saved[0].mode, 'search');
+  } finally {
+    delete globalThis.chrome;
+    delete globalThis.browser;
+  }
+});
