@@ -2,7 +2,7 @@ import {
   applyLiveDetails, TOOL_COSTS, ZureqError, addSearchHistory, cacheMarkets, callTool, chunkLines, creditCost,
   checkoutHandoff, checkoutSku, flagArgs, formatCredits, formatResultsSummary, hasFlag, INPOST_PAY, tagProducts,
   freshnessLabel, getCachedMarkets, getCachedShopInfo, getSearchHistory,
-  getShopInfo, isLowCredits, locationArgs, normalizeMarkets, parseMaxPrice, sampleQueriesFor, savingsBadge, stockLabel,
+  getShopInfo, isLowCredits, locationArgs, nextTheme, normalizeMarkets, normalizeTheme, parseMaxPrice, sampleQueriesFor, savingsBadge, stockLabel,
   getMissingProducts, imageCandidates, imageUrl, isMissingProductError, rememberMissingProduct, shownProducts
 } from './zureq.js';
 import { groupListPicks, MAX_LIST_ITEMS, migrateListState, parseListInput } from './list.js';
@@ -1062,6 +1062,9 @@ async function updateCredentialState() {
 }
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName === 'sync' && changes.theme) {
+    applyTheme(changes.theme.newValue);
+  }
   if (areaName === 'sync' && changes.zureqApiKey) {
     updateCredentialState();
     return;
@@ -1089,7 +1092,8 @@ async function init() {
   state.history = await getSearchHistory();
   renderHistory();
   try {
-    const settings = await chrome.storage.sync.get({ defaultCountry: '', zureqApiKey: '' });
+    const settings = await chrome.storage.sync.get({ defaultCountry: '', zureqApiKey: '', theme: 'auto' });
+    applyTheme(settings.theme);
     const hasCredential = Boolean(String(settings.zureqApiKey || '').trim()) || await isConnected();
     showNoKey(!hasCredential);
     if (hasCredential) {
@@ -1159,6 +1163,24 @@ document.addEventListener('keydown', (event) => {
   event.preventDefault();
   $('query')?.focus();
   $('query')?.select();
+});
+
+const THEME_LABELS = { auto: 'Auto', dark: 'Dark', light: 'Light' };
+let currentTheme = 'auto';
+function applyTheme(value) {
+  currentTheme = normalizeTheme(value);
+  document.documentElement.dataset.theme = currentTheme;
+  const toggle = $('theme-toggle');
+  if (toggle) {
+    const label = `Theme: ${THEME_LABELS[currentTheme]}`;
+    toggle.title = label;
+    toggle.setAttribute('aria-label', label);
+  }
+}
+$('theme-toggle')?.addEventListener('click', () => {
+  const next = nextTheme(currentTheme);
+  applyTheme(next);
+  chrome.storage.sync.set({ theme: next }).catch(() => {});
 });
 
 init();
