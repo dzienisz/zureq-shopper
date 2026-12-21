@@ -440,8 +440,9 @@ export function formatResultsSummary(products, durationMs = null) {
     parts.push(`${(durationMs / 1000).toFixed(1)} s`);
   }
   const priced = list
-    .map((product) => ({ price: Number(product?.price), currency: String(product?.currency || '').trim().toUpperCase() }))
-    .filter((item) => Number.isFinite(item.price) && item.currency);
+    .filter((product) => product?.price != null && String(product.price).trim() !== '')
+    .map((product) => ({ price: Number(product.price), currency: String(product?.currency || '').trim().toUpperCase() }))
+    .filter((item) => Number.isFinite(item.price) && item.price > 0 && item.currency);
   if (priced.length) {
     const currencies = new Set(priced.map((item) => item.currency));
     if (currencies.size === 1) {
