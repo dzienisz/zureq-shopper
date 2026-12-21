@@ -573,6 +573,9 @@ test('computes savings badge for cheaper same-currency offers only', () => {
     { amount: 0.5, percent: 1, currency: 'EUR', label: '-0.50 EUR (-1%)' }
   );
   assert.equal(savingsBadge({ price: 99.8, currency: 'EUR' }, { price: 100, currency: 'EUR' }).label, '-0.20 EUR');
+  assert.equal(savingsBadge({ price: 85.5, currency: 'PLN' }, { price: 100, currency: 'PLN' }).percent, 15);
+  assert.equal(savingsBadge({ price: null, currency: 'PLN' }, { price: 100, currency: 'PLN' }), null);
+  assert.equal(savingsBadge({ price: '', currency: 'PLN' }, { price: 100, currency: 'PLN' }), null);
   assert.equal(savingsBadge({ price: 200, currency: 'PLN' }, { price: 200, currency: 'PLN' }), null);
   assert.equal(savingsBadge({ price: 150, currency: 'EUR' }, { price: 200, currency: 'PLN' }), null);
   assert.equal(savingsBadge({ price: 150, currency: 'PLN' }, null), null);
