@@ -206,7 +206,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent-deep); bo
 .details select { margin: 4px 0 8px; }
 .checkout { background: var(--panel); border-radius: 7px; padding: 8px; margin-top: 8px; overflow-wrap: anywhere; }
 .checkout a { color: var(--accent-text); }
-.cheaper { color: #205963; background: var(--chip); border-radius: 4px; padding: 2px 4px; font-size: 10px; font-weight: 800; }
+.cheaper { color: var(--accent-text); background: var(--chip); border-radius: 4px; padding: 2px 4px; font-size: 10px; font-weight: 800; }
 .savings-pill { display: inline-flex; align-items: center; margin-left: 4px; padding: 2px 7px; border: 1px solid var(--savings-border); border-radius: 20px; background: var(--savings-bg); color: var(--savings-text); font-family: var(--mono); font-size: 10px; font-weight: 700; white-space: nowrap; vertical-align: 1px; }
 textarea { display: block; width: 100%; resize: vertical; margin-top: 5px; border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; color: var(--ink); background: var(--surface); outline: none; font: inherit; }
 .estimate { color: var(--accent-text); font-size: 11px; font-weight: 800; text-align: right; padding-top: 18px; }
