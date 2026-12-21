@@ -15,6 +15,11 @@ test('cleans marketplace title suffixes and noise', () => {
   assert.equal(scan.cleanTitle('Laptop - Ceneo.pl'), 'Laptop');
   assert.equal(scan.cleanTitle('Monitor – x-kom.pl'), 'Monitor');
   assert.equal(scan.cleanTitle('Phone — MediaExpert.pl'), 'Phone');
+  assert.equal(scan.cleanTitle('Coffee Beans | Sklep EMPIK.COM'), 'Coffee Beans');
+  assert.equal(scan.cleanTitle('GPU RTX 4070 - Morele.net'), 'GPU RTX 4070');
+  assert.equal(scan.cleanTitle('Headphones - RTV EURO AGD'), 'Headphones');
+  assert.equal(scan.cleanTitle('TV OLED | MediaMarkt.pl'), 'TV OLED');
+  assert.equal(scan.cleanTitle('Running Shoes | Decathlon'), 'Running Shoes');
   assert.equal(scan.cleanTitle('One Two Three Four Five Six Seven Eight Nine Ten'), 'One Two Three Four Five Six Seven Eight');
 });
 
@@ -74,9 +79,19 @@ test('detects supported product paths and rejects unrelated paths', () => {
   assert.equal(scan.isProductPage('www.ceneo.pl', '/12345', empty), true);
   assert.equal(scan.isProductPage('www.ebay.de', '/itm/item', empty), true);
   assert.equal(scan.isProductPage('www.x-kom.pl', '/p/item', empty), true);
+  assert.equal(scan.isProductPage('www.empik.com', '/kawa-ziarnista,p123456,sklep-p', empty), true);
+  assert.equal(scan.isProductPage('www.morele.net', '/karta-graficzna-1234567/', empty), true);
+  assert.equal(scan.isProductPage('www.euro.com.pl', '/sluchawki/sony-wh-1000xm5.bhtml', empty), true);
+  assert.equal(scan.isProductPage('mediamarkt.pl', '/pl/product/_sony-wh-1000xm5-123.html', empty), true);
+  assert.equal(scan.isProductPage('www.decathlon.pl', '/p/buty-do-biegania/_/R-p-12345', empty), true);
   assert.equal(scan.isProductPage('allegro.pl', '/search?q=item', empty), false);
   assert.equal(scan.isProductPage('www.ebay.de', '/sch/i.html', empty), false);
   assert.equal(scan.isProductPage('www.x-kom.pl', '/laptops', empty), false);
+  assert.equal(scan.isProductPage('www.empik.com', '/szukaj/produkt?q=kawa', empty), false);
+  assert.equal(scan.isProductPage('www.morele.net', '/kategoria/karty-graficzne/', empty), false);
+  assert.equal(scan.isProductPage('www.euro.com.pl', '/sluchawki.html', empty), false);
+  assert.equal(scan.isProductPage('mediamarkt.pl', '/pl/category/sluchawki.html', empty), false);
+  assert.equal(scan.isProductPage('www.decathlon.pl', '/browse/c0-sporty', empty), false);
 });
 
 test('JSON-LD product detection supports MediaExpert pages', () => {

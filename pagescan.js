@@ -53,7 +53,7 @@
     let title = String(value || '').replace(/\s+/g, ' ').trim();
     title = title
       .replace(/\s+:\s+Amazon\.[^:]+:.*$/i, '')
-      .replace(/\s+(?:-|–|—|\|)\s+(?:Allegro\.pl|Ceneo\.pl|eBay|x-kom\.pl|MediaExpert\.pl).*$/i, '');
+      .replace(/\s+(?:-|–|—|\|)\s+(?:Allegro\.pl|Ceneo\.pl|eBay|x-kom\.pl|MediaExpert\.pl|(?:Sklep\s+)?Empik(?:\.com)?|Morele\.net|(?:Opinie,\s*Cena\s+w\s+)?RTV\s+EURO\s+AGD|MediaMarkt(?:\.pl)?|Decathlon(?:\.pl)?).*$/i, '');
     return title.split(' ').slice(0, 8).join(' ').trim();
   }
 
@@ -107,6 +107,11 @@
     if (/^(?:www\.)?ceneo\.pl$/i.test(host) && /^\/\d+/.test(path)) return true;
     if (/^(?:www\.)?ebay\.[a-z.]+$/i.test(host) && /\/itm\//i.test(path)) return true;
     if (/^(?:www\.)?x-kom\.pl$/i.test(host) && /^\/p\//i.test(path)) return true;
+    if (/^(?:www\.)?empik\.com$/i.test(host) && /,p\d+,/i.test(path)) return true;
+    if (/^(?:www\.)?morele\.net$/i.test(host) && /-\d+\/?$/i.test(path)) return true;
+    if (/^(?:www\.)?euro\.com\.pl$/i.test(host) && /\.bhtml$/i.test(path)) return true;
+    if (/^(?:www\.)?mediamarkt\.pl$/i.test(host) && /\/(?:pl\/product|produkt)\//i.test(path)) return true;
+    if (/^(?:www\.)?decathlon\.pl$/i.test(host) && /^\/p\//i.test(path)) return true;
     return false;
   }
 
