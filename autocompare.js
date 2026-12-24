@@ -55,8 +55,9 @@ export function pickBest(products, source = {}) {
     !current || price(product) < price(current) ? product : current
   ), null);
   const sourcePrice = Number(source.price);
-  return {
-    best,
-    cheaper: Boolean(best && Number.isFinite(sourcePrice) && price(best) < sourcePrice)
-  };
+  const bestPrice = best ? price(best) : null;
+  const cheaper = Boolean(best && Number.isFinite(sourcePrice) && sourcePrice > 0 && bestPrice < sourcePrice);
+  const savings = cheaper ? Math.round((sourcePrice - bestPrice) * 100) / 100 : null;
+  const savingsPercent = cheaper ? Math.round(((sourcePrice - bestPrice) / sourcePrice) * 100) : null;
+  return { best, cheaper, savings, savingsPercent };
 }
