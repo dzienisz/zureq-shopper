@@ -45,7 +45,12 @@ if (chrome.sidePanel) {
 }
 
 function openPanel(tabId) {
-  return chrome.sidePanel ? chrome.sidePanel.open({ tabId }) : sidebarAction.open();
+  if (chrome.sidePanel) {
+    return typeof chrome.sidePanel.open === 'function'
+      ? chrome.sidePanel.open({ tabId }).catch(() => {})
+      : Promise.resolve();
+  }
+  return sidebarAction?.open ? sidebarAction.open().catch(() => {}) : Promise.resolve();
 }
 
 async function scheduleWatchAlarm() {
@@ -159,6 +164,27 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   };
   await savePendingAndOpen(pending, tab.id);
 });
+
+if (chrome.omnibox) {
+  chrome.omnibox.setDefaultSuggestion?.({ description: 'Search ZUREQ for <match>%s</match>' });
+  chrome.omnibox.onInputEntered.addListener(async (text) => {
+    const query = String(text || '').trim();
+    if (!query) return;
+    if (!chrome.sidePanel && sidebarAction) {
+      const opened = sidebarAction.open();
+      const [tab] = await (chrome.tabs?.query?.({ active: true, currentWindow: true }) || Promise.resolve([]));
+      const pending = { query, ...(tab?.id ? { tabId: tab.id } : {}), mode: 'search', createdAt: Date.now() };
+      const saved = chrome.storage.session.set({ zureqPending: pending })
+        .catch(() => chrome.storage.local.set({ zureqPending: pending }));
+      await Promise.all([opened, saved]);
+      return;
+    }
+    const [tab] = await (chrome.tabs?.query?.({ active: true, currentWindow: true }) || Promise.resolve([]));
+    if (!tab?.id) return;
+    const pending = { query, tabId: tab.id, mode: 'search', createdAt: Date.now() };
+    await savePendingAndOpen(pending, tab.id);
+  });
+}
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === 'zureq-auto-compare' && message.query) {
