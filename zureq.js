@@ -471,4 +471,16 @@ export function savingsBadge(product, source) {
   return { amount, percent, currency: productCurrency, label };
 }
 
+export const THEMES = ['auto', 'dark', 'light'];
+
+export function normalizeTheme(value) {
+  const mode = String(value || '').trim().toLowerCase();
+  return THEMES.includes(mode) ? mode : 'auto';
+}
+
+export function nextTheme(current) {
+  const normalized = normalizeTheme(current);
+  return THEMES[(THEMES.indexOf(normalized) + 1) % THEMES.length];
+}
+
 export { API_URL };

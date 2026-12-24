@@ -1,4 +1,4 @@
-import { ZureqError, callTool, cacheMarkets, getCachedMarkets, normalizeMarkets } from './zureq.js';
+import { ZureqError, callTool, cacheMarkets, getCachedMarkets, normalizeMarkets, normalizeTheme } from './zureq.js';
 import { connect, disconnect, isConnected } from './auth.js';
 import { storeFor } from './stores.js';
 
@@ -88,13 +88,19 @@ $('disconnect-account').addEventListener('click', async () => {
 });
 $('settings-form').addEventListener('submit', async (event) => {
   event.preventDefault();
+  const theme = normalizeTheme($('theme').value);
+  document.documentElement.dataset.theme = theme;
   await chrome.storage.sync.set({
     zureqApiKey: $('api-key').value.trim(),
     defaultCountry: $('default-country').value,
+    theme,
     watchInterval: $('watch-interval').value,
     autoCompare: $('auto-compare').checked
   });
   status('Options saved.');
+});
+$('theme').addEventListener('change', () => {
+  document.documentElement.dataset.theme = normalizeTheme($('theme').value);
 });
 $('test-key').addEventListener('click', async () => {
   try {
@@ -130,9 +136,12 @@ if (typeof navigator.share === 'function') {
   });
 }
 async function init() {
-  const settings = await chrome.storage.sync.get({ zureqApiKey: '', defaultCountry: '', watchInterval: '24', autoCompare: false });
+  const settings = await chrome.storage.sync.get({ zureqApiKey: '', defaultCountry: '', theme: 'auto', watchInterval: '24', autoCompare: false });
+  const theme = normalizeTheme(settings.theme);
+  document.documentElement.dataset.theme = theme;
   $('api-key').value = settings.zureqApiKey;
   $('default-country').value = settings.defaultCountry;
+  $('theme').value = theme;
   $('watch-interval').value = settings.watchInterval || '24';
   $('auto-compare').checked = Boolean(settings.autoCompare);
   await renderAccount();
@@ -150,6 +159,11 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
     renderAccount();
     if (changes.zureqAuth.newValue?.refresh) loadCountries();
     return;
+  }
+  if (areaName === 'sync' && changes.theme) {
+    const theme = normalizeTheme(changes.theme.newValue);
+    document.documentElement.dataset.theme = theme;
+    $('theme').value = theme;
   }
   if (areaName === 'sync' && changes.zureqApiKey) renderAccount();
 });

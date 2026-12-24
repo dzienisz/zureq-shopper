@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   addSearchHistory, applyLiveDetails, callTool, checkoutHandoff, checkoutSku, PRODUCT_PAGE_NOTE, chunkLines, creditCost, EMPTY_RESULT_COSTS, flagArgs, formatCredits, formatResultsSummary, hasFlag, INPOST_PAY, tagProducts, freshnessLabel, getCachedShopInfo,
-  getShopInfo, isRetryable, locationArgs, mapApiError, normalizeMarkets, parseMaxPrice, parseToolResponse,
+  getShopInfo, isRetryable, locationArgs, mapApiError, nextTheme, normalizeMarkets, normalizeTheme, parseMaxPrice, parseToolResponse,
   isLowCredits, sampleQueriesFor, savingsBadge, stockLabel, ZureqError,
   getMissingProducts, isMissingProductError, rememberMissingProduct, shownProducts, withoutMissing
 } from '../zureq.js';
@@ -579,4 +579,15 @@ test('computes savings badge for cheaper same-currency offers only', () => {
   assert.equal(savingsBadge({ price: 200, currency: 'PLN' }, { price: 200, currency: 'PLN' }), null);
   assert.equal(savingsBadge({ price: 150, currency: 'EUR' }, { price: 200, currency: 'PLN' }), null);
   assert.equal(savingsBadge({ price: 150, currency: 'PLN' }, null), null);
+});
+
+test('normalizes theme preferences and cycles auto -> dark -> light -> auto', () => {
+  assert.equal(normalizeTheme('DARK'), 'dark');
+  assert.equal(normalizeTheme('light'), 'light');
+  assert.equal(normalizeTheme('unknown'), 'auto');
+  assert.equal(normalizeTheme(null), 'auto');
+  assert.equal(nextTheme('auto'), 'dark');
+  assert.equal(nextTheme('dark'), 'light');
+  assert.equal(nextTheme('light'), 'auto');
+  assert.equal(nextTheme('invalid'), 'dark');
 });
