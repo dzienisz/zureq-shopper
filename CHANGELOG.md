@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.10.0] - 2026-12-24
+
+- Side panel: redesigned search bar in zureq.io style with `/` keyboard shortcut, SVG icons, compact filter pills, collapsible advanced filters, and a results summary bar.
+- Search: show savings badges (`-amount currency (-percent%)`) on results cheaper than the current store page.
+- Auto-compare: added Empik, Morele, RTV Euro AGD, MediaMarkt and Decathlon.
+
 ## [1.9.2] - 2026-12-07
 
 - Search: show clickable, country-matched sample queries in the empty state before you have search history.
