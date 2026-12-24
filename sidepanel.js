@@ -2,7 +2,7 @@ import {
   applyLiveDetails, TOOL_COSTS, ZureqError, addSearchHistory, cacheMarkets, callTool, chunkLines, creditCost,
   checkoutHandoff, checkoutSku, flagArgs, formatCredits, formatResultsSummary, hasFlag, INPOST_PAY, tagProducts,
   freshnessLabel, getCachedMarkets, getCachedShopInfo, getSearchHistory,
-  getShopInfo, isLowCredits, locationArgs, normalizeMarkets, parseMaxPrice, sampleQueriesFor, stockLabel,
+  getShopInfo, isLowCredits, locationArgs, normalizeMarkets, parseMaxPrice, sampleQueriesFor, savingsBadge, stockLabel,
   getMissingProducts, imageCandidates, imageUrl, isMissingProductError, rememberMissingProduct, shownProducts
 } from './zureq.js';
 import { groupListPicks, MAX_LIST_ITEMS, migrateListState, parseListInput } from './list.js';
@@ -278,16 +278,14 @@ function renderProducts() {
     const details = state.details.get(key);
     const shopName = product.shopName || product.shopId || 'Unknown shop';
     const image = imageMarkup(product, shopName, 'product-image', true);
-    const cheaper = state.source && Number.isFinite(Number(state.source.price)) &&
-      String(state.source.currency || '').toUpperCase() === String(product.currency || '').toUpperCase() &&
-      Number(product.price) < Number(state.source.price);
+    const savings = savingsBadge(product, state.source);
     const detailHtml = details ? detailsHtml(details, product.sku) : '';
     const previousPriceNote = details?.previousPrice != null
       ? ` <span class="muted">was ${esc(details.previousPrice)} ${esc(details.previousCurrency || product.currency || '')} in search</span>`
       : '';
     const outOfStock = product.inStock === false ? '<span class="stock-chip">Out of stock</span>' : '';
     const inpostPay = hasFlag(product, INPOST_PAY) ? '<span class="flag-chip">InPost Pay</span>' : '';
-    return `<article class="card" data-shop-id="${esc(product.shopId)}" data-sku="${esc(product.sku)}">${image}<div class="product-copy"><h3>${esc(decodeEntities(product.name))}</h3><div class="product-shop">${esc(shopName)}</div><div class="price">${esc(product.price)} ${esc(product.currency || '')}${previousPriceNote}${cheaper ? ' <span class="cheaper">cheaper</span>' : ''}</div>${outOfStock}${inpostPay}</div><div class="card-actions"><button data-action="details">${details ? 'Hide details' : 'Details'}</button><button data-action="checkout">Checkout</button><button data-action="watch">Watch</button></div>${detailHtml}</article>`;
+    return `<article class="card" data-shop-id="${esc(product.shopId)}" data-sku="${esc(product.sku)}">${image}<div class="product-copy"><h3>${esc(decodeEntities(product.name))}</h3><div class="product-shop">${esc(shopName)}</div><div class="price">${esc(product.price)} ${esc(product.currency || '')}${previousPriceNote}${savings ? ` <span class="savings-pill">${esc(savings.label)}</span>` : ''}</div>${outOfStock}${inpostPay}</div><div class="card-actions"><button data-action="details">${details ? 'Hide details' : 'Details'}</button><button data-action="checkout">Checkout</button><button data-action="watch">Watch</button></div>${detailHtml}</article>`;
   }).join('') : '<p class="hint">No products found. Try a broader query or another country.</p>';
   if (products.length) {
     const summary = formatResultsSummary(products, state.lastSearch?.durationMs);
